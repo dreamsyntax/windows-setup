@@ -1,0 +1,58 @@
+####### WINDOWS 11 25H2 CONFIGURATION #######
+
+#### Powershell ####
+
+# Dual Boot Timezone Fix
+Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" -Name "RealTimeIsUniversal" -Value 1 -Type QWord
+
+# Disable the Windows 11 right-click context menu (NOTE: HKLM is restricted, have to use HKCU (affects logged in user only)  
+New-Item -Path "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" -Name "InprocServer32" -force -value ""
+
+# Verbose Windows Shutdown/Restart/Login messages
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "VerboseStatus" -Value 1 -Type DWord
+
+# Put all program crash dumps into a specific folder (C:\Dumps by default)
+New-Item -Path "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting" -Name "LocalDumps" -force -value ""
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps" -Name "DumpFolder" -Value "C:\Dumps" 
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps" -Name "DumpCount" -Value 16 -Type DWord
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps" -Name "DumpType" -Value 1 -Type DWord
+
+# SMB Guest / Anonymous Login Access for local shares on networks
+Set-SmbClientConfiguration -RequireSecuritySignature $false
+Set-SmbClientConfiguration -EnableInsecureGuestLogons $true
+
+#### Group Policy ####
+# TODO: Make these runnable commands
+
+# Disable drivers being pulled from Windows Update (mainly for laptops with a ton of stock bloatware pulled from Windows Update)
+Administrative Templates -> Windows Components -> Windows Update -> Manage updates offered from Windows Update -> Do not include drivers with Windows Updates -> Enabled
+
+# SMB Guest / Anonymous Login Access for local shares on networks
+Administrative Templates -> Network -> Lanman Workstation -> Enable insecure guests logons -> Enabled
+
+# Disable Telemetry 
+Administrative Templates -> Windows Components -> Data Collection and Preview Builds -> Allow Diagnostic Data -> Enabled -> Diagnostic data off (not recommended)
+
+# Make Defender prompt for actions instead of auto-quarantining
+Administrative Templates -> Windows Components -> Microsoft Defender Antivirus -> Turn off routine remediation -> Enabled
+
+# Windows Defender Smart Screen
+Administrative Templates -> Windows Components -> File Explorer -> Configure Windows Defender SmartScreen -> Disabled
+Administrative Templates -> Windows Components -> Windows Defender SmartScreen -> Explorer -> Configure Windows Defender SmartScreen -> Disabled
+Administrative Templates -> Windows Components -> Windows Defender SmartScreen -> Enhanced Phishing Protection -> Automatic Data Collection -> Disabled
+Administrative Templates -> Windows Components -> Windows Defender SmartScreen -> Explorer -> Configure App Install Control -> Enabled -> Turn off app recommendations
+Administrative Templates -> Windows Components -> Windows Defender SmartScreen -> Microsoft Edge -> Configure Windows Defender SmartScreen -> Disabled
+
+# Search / Start Menu Tweaks
+Administrative Templates -> Network -> Start Menu and Taskbar -> Remove Personalized Website Recommendations from the Recommended section in the Start Menu -> Enabled
+Administrative Templates -> Windows Components -> Search -> Allow Cloud Search -> Enabled -> Disable Cloud Search
+Administrative Templates -> Windows Components -> Search -> Allow Cortana -> Disabled
+Administrative Templates -> Windows Components -> Search -> Allow search and Cortana to use location -> Disabled
+Administrative Templates -> Windows Components -> Search -> Do not allow web search -> Enabled
+Administrative Templates -> Windows Components -> Search -> Don't search the web or display web results in Search -> Enabled
+Administrative Templates -> Windows Components -> Search -> Don't search the web or display web results in Search over metered connections -> Enabled
+
+# Disable Recall / Other AI
+Administrative Templates -> Windows Components -> Windows AI -> Allow Recall to be enabled -> Disabled
+Administrative Templates -> Windows Components -> Windows AI -> Allow export of Recall and snapshot information -> Disabled
+Administrative Templates -> Windows Components -> Windows AI -> Remove Microsoft Copilot App -> Enabled

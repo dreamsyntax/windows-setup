@@ -56,3 +56,8 @@ Administrative Templates -> Windows Components -> Search -> Don't search the web
 Administrative Templates -> Windows Components -> Windows AI -> Allow Recall to be enabled -> Disabled
 Administrative Templates -> Windows Components -> Windows AI -> Allow export of Recall and snapshot information -> Disabled
 Administrative Templates -> Windows Components -> Windows AI -> Remove Microsoft Copilot App -> Enabled
+
+-------------
+
+Services.msc manual tweaks:
+Disable DiagTrack / Connected User Experiences and Telemetry
